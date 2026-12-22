@@ -1,6 +1,7 @@
 'use strict';
 
 require('dotenv').config();
+const net = require('net');
 const path = require('path');
 const express = require('express');
 
@@ -16,6 +17,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.set('trust proxy', 1);
+// Render sits behind Cloudflare, so there is more than one proxy and req.ip can be an internal address that
+// changes between requests. That breaks matching a lead to its visit (and the rate limits). Cloudflare always
+// sets this header itself, so use it as the visitor's address when it's there.
+app.use((req, res, next) => {
+  const ip = req.headers['cf-connecting-ip'];
+  if (ip && net.isIP(ip)) Object.defineProperty(req, 'ip', { value: ip, configurable: true });
+  next();
+});
 app.disable('x-powered-by');
 app.use(express.json({ limit: '50kb' }));
 
