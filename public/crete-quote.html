@@ -13,5 +13,21 @@
       data-id="Mzk4MA==--6ff11235899b9a0756d4f6cf6f4c720b43588368"
       src="https://app.cretequote.com/quote_form.js">
   </script>
+  <script>
+    // Tell the main page when CreteQuote accepts a finished estimate, so Google Ads counts it as a lead.
+    (function () {
+      var tries = 0, sent = false;
+      var t = setInterval(function () {
+        if (window.jQuery) {
+          clearInterval(t);
+          window.jQuery(document).ajaxSuccess(function (e, xhr, opts) {
+            if (sent || !/^post$/i.test(opts.type || '') || !/\/quotes\.json(\?|$)/.test(opts.url || '')) return;
+            sent = true;
+            try { if (window.parent.loriaLead) window.parent.loriaLead('estimate'); } catch (err) {}
+          });
+        } else if (++tries > 300) clearInterval(t);
+      }, 200);
+    })();
+  </script>
 </body>
 </html>

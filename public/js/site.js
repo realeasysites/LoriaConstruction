@@ -328,6 +328,8 @@
             Object.keys((res.j && res.j.fields) || {}).forEach(function (n) { if (form.elements[n]) form.elements[n].classList.add('invalid'); });
             throw new Error((res.j && res.j.error) || 'Something went wrong.');
           }
+          // Only a saved lead has an id (the spam trap answers ok without one).
+          if (res.j && res.j.id && window.loriaLead) window.loriaLead('contact');
           form.reset();
           msg.className = 'form-msg ok';
           msg.textContent = 'Thanks! Your message is in. We’ll get right back to you. Need us sooner? Call (585) 727-8149.';

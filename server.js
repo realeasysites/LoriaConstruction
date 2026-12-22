@@ -56,6 +56,20 @@ app.use((req, res, next) => {
   next();
 });
 
+// Pages from the old Wix site. Google Ads and search results still link to these.
+// The query string is kept so Google's click ID (gclid) survives and leads can be traced to the ad.
+const OLD_PAGES = {
+  '/contact': '#contact', '/contact-us': '#contact',
+  '/services': '#services', '/services-1': '#services',
+  '/about': '#about', '/about-5': '#about', '/about-us': '#about',
+  '/concreate': '#stamped', '/concreate/patios': '#stamped'
+};
+app.get(Object.keys(OLD_PAGES), (req, res) => {
+  const key = req.path.toLowerCase().replace(/\/+$/, '');
+  const q = req.originalUrl.indexOf('?');
+  res.redirect(301, '/' + (q === -1 ? '' : req.originalUrl.slice(q)) + OLD_PAGES[key]);
+});
+
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'], maxAge: '7d', index: 'index.html',
   setHeaders: (res, filePath) => { if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache'); }
