@@ -20,6 +20,9 @@
     try { fetch('/sa/collect', { method: 'POST', body: body, keepalive: true, credentials: 'same-origin' }); } catch (e) {}
   }
 
+  // Lets the page report things that aren't link taps, e.g. saTrack('estimate').
+  w.saTrack = function (type) { send({ t: type }); };
+
   // Page view. The first page of a browsing session carries the traffic source.
   var entry = true;
   try { entry = !ss.getItem('sa_s'); ss.setItem('sa_s', '1'); } catch (e) {}

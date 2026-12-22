@@ -15,7 +15,7 @@
 .sa-range button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .85rem; color: var(--sa-muted); cursor: pointer; }
 .sa-range button[aria-pressed="true"] { background: #fff; color: var(--sa-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 
-.sa-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0 6px; }
+.sa-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 16px 0 6px; }
 .sa-kpi { background: var(--sa-soft); border-radius: 12px; padding: 12px 14px; min-width: 0; }
 .sa-kpi span { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--sa-muted); }
 .sa-kpi b { display: block; font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -52,11 +52,17 @@
 .sa-table th, .sa-table td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--sa-line); font-variant-numeric: tabular-nums; }
 .sa-table th:first-child, .sa-table td:first-child { text-align: left; }
 .sa-tablewrap { max-height: 260px; overflow: auto; }
+.sa-leadsrc { margin: 16px 0; }
+.sa-leadsrc h3 { margin: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--sa-muted); }
+.sa-leads { font-size: .92rem; }
+.sa-leads td { padding: 8px; }
+.sa-leads .ads td { font-weight: 700; background: #e6f0fe; }
+.sa-leadsrc .sa-note { margin-top: 8px; }
 .sa-note { margin: 14px 0 0; font-size: .8rem; color: var(--sa-muted); }
 
 @media (max-width: 960px) {
-  .sa-kpis { grid-template-columns: repeat(4, 1fr); }
-  .sa-kpi.hero { grid-column: span 4; }
+  .sa-kpis { grid-template-columns: repeat(5, 1fr); }
+  .sa-kpi.hero { grid-column: span 5; }
   .sa-cols { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
@@ -65,5 +71,8 @@
   .sa-kpi.hero { grid-column: span 2; }
   .sa-kpi b { font-size: 1.45rem; }
   .sa-kpi small { white-space: normal; }
+  .sa-kpi:last-child { grid-column: span 2; }
+  .sa-leads { font-size: .8rem; }
+  .sa-leads th, .sa-leads td { padding: 7px 4px; }
 
 }

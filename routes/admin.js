@@ -70,7 +70,7 @@ api.delete('/leads/:id', (req, res) => {
 });
 
 api.get('/leads.csv', (req, res) => {
-  const cols = ['id', 'created_at', 'status', 'name', 'phone', 'email', 'town', 'service', 'timeline', 'message', 'notes'];
+  const cols = ['id', 'created_at', 'status', 'source', 'name', 'phone', 'email', 'town', 'service', 'timeline', 'message', 'notes'];
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = stmts.listLeads.all().map((l) => cols.map((c) => cell(l[c])).join(','));
   res.set('Content-Type', 'text/csv; charset=utf-8');

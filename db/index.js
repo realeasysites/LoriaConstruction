@@ -38,12 +38,17 @@ db.exec(`
   );
 `);
 
+// Where the lead came from (Google Ads, Facebook, Direct...). Added Dec 2026; older leads stay NULL.
+if (!db.prepare('PRAGMA table_info(leads)').all().some((c) => c.name === 'source')) {
+  db.exec('ALTER TABLE leads ADD COLUMN source TEXT');
+}
+
 const STATUSES = ['new', 'contacted', 'visit_scheduled', 'quoted', 'won', 'lost'];
 
 const stmts = {
   insertLead: db.prepare(`
-    INSERT INTO leads (name, phone, email, town, service, timeline, message, ip)
-    VALUES (@name, @phone, @email, @town, @service, @timeline, @message, @ip)
+    INSERT INTO leads (name, phone, email, town, service, timeline, message, ip, source)
+    VALUES (@name, @phone, @email, @town, @service, @timeline, @message, @ip, @source)
   `),
   listLeads: db.prepare(`SELECT * FROM leads ORDER BY datetime(created_at) DESC`),
   getLead: db.prepare(`SELECT * FROM leads WHERE id = ?`),

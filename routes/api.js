@@ -40,8 +40,12 @@ router.post('/contact', rateLimit({ windowMs: 15 * 60 * 1000, max: 8 }), (req, r
     service: SERVICES.includes(b.service) ? b.service : null,
     timeline: TIMELINES.includes(b.timeline) ? b.timeline : null,
     message: clip(b.message, 2000) || null,
-    ip: req.ip
+    ip: req.ip,
+    source: null
   };
+  try {
+    if (req.app.locals.visitSource) lead.source = req.app.locals.visitSource(req.ip, String(req.headers['user-agent'] || ''));
+  } catch (e) { /* a lead always saves, even if its source can't be looked up */ }
 
   const info = stmts.insertLead.run(lead);
   lead.id = Number(info.lastInsertRowid);

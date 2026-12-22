@@ -54,6 +54,7 @@ function createStore(db, opts = {}) {
       path     TEXT,
       visitor  TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_sa_views_visitor ON sa_views(visitor);
     CREATE INDEX IF NOT EXISTS idx_sa_events_ts ON sa_events(ts);
   `);
 
@@ -89,6 +90,16 @@ function createStore(db, opts = {}) {
     ins.event.run({ ts, day, type, label, path, visitor: visitorId(ip, ua, day) });
   }
 
+  // Where a visitor came from that day: their latest visit with a known source, otherwise Direct.
+  const srcSql = (visitor) => `(SELECT v.source FROM sa_views v WHERE v.visitor = ${visitor} AND v.entry = 1
+    ORDER BY (v.source = 'Direct'), v.ts DESC LIMIT 1)`;
+  const srcStmt = db.prepare(`SELECT ${srcSql('?')} AS source`);
+
+  /** Source name for the person making this request right now, or null if their visit wasn't tracked. */
+  function sourceFor(ip, ua) {
+    return srcStmt.get(visitorId(ip, ua, dayKey(Date.now(), tz))).source || null;
+  }
+
   function purge() {
     const cutoff = Date.now() - retentionDays * DAY_MS;
     db.prepare('DELETE FROM sa_views WHERE ts < ?').run(cutoff);
@@ -96,6 +107,26 @@ function createStore(db, opts = {}) {
   }
   purge();
   setInterval(purge, DAY_MS).unref();
+
+  const eventSources = db.prepare(`SELECT ${srcSql('e.visitor')} AS source, e.type, COUNT(*) AS n
+    FROM sa_events e WHERE e.ts >= ? AND e.ts < ? AND e.type IN ('call','text','estimate') GROUP BY 1, 2`);
+  let leadSources = null;
+  try {
+    leadSources = db.prepare(`SELECT source, COUNT(*) AS n, SUM(status = 'won') AS won
+      FROM leads WHERE created_at >= ? AND created_at < ? GROUP BY source`);
+  } catch (e) { /* this site has no leads.source column */ }
+
+  /** Forms, estimates and taps grouped by where the visitor came from. */
+  function contacts(from, to) {
+    const rows = {};
+    const row = (s) => { const k = s || 'Not recorded'; return rows[k] || (rows[k] = { source: k, forms: 0, estimates: 0, taps: 0, won: 0 }); };
+    for (const r of eventSources.all(from, to)) row(r.source)[r.type === 'estimate' ? 'estimates' : 'taps'] += r.n;
+    if (leadSources) {
+      for (const r of leadSources.all(sqlUtc(from), sqlUtc(Math.ceil(to / 1000) * 1000 + 1000))) { row(r.source).forms += r.n; row(r.source).won += r.won || 0; }
+    }
+    const total = (r) => r.forms + r.estimates + r.taps;
+    return Object.values(rows).sort((a, b) => total(b) - total(a));
+  }
 
   const q = {
     totals: db.prepare(`SELECT COUNT(*) AS pageviews, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(entry), 0) AS visits
@@ -128,11 +159,12 @@ function createStore(db, opts = {}) {
     const leads = countLeads(sqlUtc(from), sqlUtc(Math.ceil(to / 1000) * 1000 + 1000));
     const calls = ev.call || 0;
     const texts = ev.text || 0;
-    const reached = leads + calls + texts;
+    const estimates = ev.estimate || 0;
+    const reached = leads + estimates + calls + texts;
     return {
       visitors: t.visitors, pageviews: t.pageviews, visits: t.visits,
       calls, texts, emails: ev.email || 0, directions: ev.directions || 0, social: ev.social || 0,
-      leads,
+      leads, estimates,
       contactRate: t.visitors ? Math.min(1, reached / t.visitors) : 0
     };
   }
@@ -161,12 +193,13 @@ function createStore(db, opts = {}) {
       current, previous, daily,
       pages: q.pages.all(w.start, w.end),
       sources: q.sources.all(w.start, w.end),
+      contacts: contacts(w.start, w.end),
       devices: devs,
       social: q.social.all(w.start, w.end)
     };
   }
 
-  return { recordView, recordEvent, stats, purge, _dayKey: (ms) => dayKey(ms, tz) };
+  return { recordView, recordEvent, sourceFor, stats, purge, _dayKey: (ms) => dayKey(ms, tz) };
 }
 
 module.exports = { createStore, dayKey, localMidnight };

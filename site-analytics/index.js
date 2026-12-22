@@ -19,7 +19,7 @@ const express = require('express');
 const { createStore } = require('./lib/store');
 const { isBot, device, source } = require('./lib/classify');
 
-const EVENT_TYPES = ['call', 'text', 'email', 'directions', 'social'];
+const EVENT_TYPES = ['call', 'text', 'email', 'directions', 'social', 'estimate'];
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 
 module.exports = function mountSiteAnalytics(app, opts = {}) {

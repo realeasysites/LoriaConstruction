@@ -71,7 +71,9 @@ Export the leads CSV from `/admin` **before** adding the disk. Adding it trigger
 | Page views | Every page load |
 | Call & text taps | Taps on `tel:` and `sms:` links. These are intent; not every tap becomes a completed call |
 | Form leads | Contact-form submissions in the range |
-| Contact rate | (form leads + call taps + text taps) ÷ visitors |
+| Finished estimates | Pages call `saTrack('estimate')` when an estimate is completed |
+| Contact rate | (form leads + estimates + call taps + text taps) ÷ visitors |
+| Where your leads came from | Forms, estimates, phone taps and won jobs by source. Form leads need a `source` column on `leads`, filled with `store.sourceFor(ip, userAgent)` |
 | Where visitors came from | Source of the first page in each visit: Google, Facebook, Instagram, Nextdoor, Direct… |
 | Most viewed pages | Page loads by page |
 | What they browsed on | Phone / computer / tablet |

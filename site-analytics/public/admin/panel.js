@@ -99,6 +99,16 @@
       }).join('') + '</tbody></table></div>';
   }
 
+  function leadTable() {
+    var rows = data.contacts || [];
+    if (!rows.length) return '<p class="sa-note">No forms, estimates or phone taps in this period yet.</p>';
+    return '<div class="sa-tablewrap"><table class="sa-table sa-leads"><thead><tr><th>Source</th><th>Forms</th><th>Estimates</th><th>Phone taps</th><th>Jobs won</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr' + (r.source === 'Google Ads' ? ' class="ads"' : '') + '><td>' + esc(r.source) + '</td><td>' + num(r.forms) + '</td><td>' + num(r.estimates) + '</td><td>' + num(r.taps) + '</td><td>' + num(r.won) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p class="sa-note">Phone taps are taps on the number, not finished calls. “Jobs won” counts contact-form leads marked Won below.</p>';
+  }
+
   function render() {
     var c = data.current, p = data.previous;
     var since = new Date(data.trackingSince).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -115,8 +125,10 @@
         kpi('Page views', num(c.pageviews), c.visitors ? (c.pageviews / c.visitors).toFixed(1) + ' per visitor' : '') +
         kpi('Call & text taps', num(c.calls + c.texts), c.texts ? num(c.calls) + ' calls · ' + num(c.texts) + ' texts' : delta(c.calls, p.calls)) +
         kpi('Form leads', num(c.leads), delta(c.leads, p.leads)) +
-        kpi('Contact rate', c.visitors ? pct(c.contactRate) : '—', 'called, texted or sent a form') +
+        kpi('Finished estimates', num(c.estimates), delta(c.estimates, p.estimates)) +
+        kpi('Contact rate', c.visitors ? pct(c.contactRate) : '—', 'called, texted, form or estimate') +
       '</div>' +
+      '<div class="sa-leadsrc"><h3>Where your leads came from</h3>' + leadTable() + '</div>' +
       chart() +
       '<div class="sa-legend"><span>Visitors per day · tap or hover a bar for details</span><button type="button" data-table>' + (showTable ? 'Hide table' : 'Show as table') + '</button></div>' +
       (showTable ? table() : '') +

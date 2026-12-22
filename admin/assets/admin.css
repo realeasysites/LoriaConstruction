@@ -103,3 +103,7 @@ a { color: var(--gold-deep); }
 .ie-links a { display: block; text-align: center; padding: 10px; border-radius: 999px; text-decoration: none; font-weight: 700; border: 1px solid var(--line); color: var(--ink); }
 .ie-links a.primary { background: var(--gold); color: #fff; border-color: var(--gold); }
 .tb-brand img { border-radius: 50%; }
+
+/* Lead source */
+.lead-src { font-weight: 700; }
+.lead-src.ads { background: #e6f0fe; color: #174ea6; padding: 1px 8px; border-radius: 999px; }

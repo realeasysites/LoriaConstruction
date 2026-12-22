@@ -54,7 +54,7 @@
     var list = state.leads.filter(function (l) {
       if (state.filter && l.status !== state.filter) return false;
       if (!q) return true;
-      return [l.name, l.phone, l.email, l.town, l.service].join(' ').toLowerCase().indexOf(q) > -1;
+      return [l.name, l.phone, l.email, l.town, l.service, l.source].join(' ').toLowerCase().indexOf(q) > -1;
     });
 
     $('#leadList').innerHTML = list.length ? list.map(function (l) {
@@ -66,6 +66,7 @@
             (l.service ? '<span>🧱 ' + esc(l.service) + '</span>' : '') +
             (l.town ? '<span>📍 ' + esc(l.town) + '</span>' : '') +
             (l.timeline ? '<span>🗓 ' + esc(l.timeline) + '</span>' : '') +
+            (l.source ? '<span class="lead-src' + (l.source === 'Google Ads' ? ' ads' : '') + '">From ' + esc(l.source) + '</span>' : '') +
             '<span>Received ' + ago(l.created_at) + '</span></div>' +
           '</div>' +
           '<div class="lead-right"><span class="badge" style="--c:' + color(l.status) + '">' + LABELS[l.status] + '</span></div>' +

@@ -40,7 +40,8 @@ if (process.env.INSTANT_ESTIMATE === 'on') {
 }
 
 // Website traffic: page views, visitors, sources and call/text taps, shown on the /admin dashboard.
-mountSiteAnalytics(app, { db, isAuthed, requireAdmin, timezone: 'America/New_York' });
+const analytics = mountSiteAnalytics(app, { db, isAuthed, requireAdmin, timezone: 'America/New_York' });
+app.locals.visitSource = analytics.sourceFor; // stamps each contact-form lead with where the visitor came from
 
 app.use('/api/admin', adminRoutes.api);
 app.use('/api', apiRoutes);
