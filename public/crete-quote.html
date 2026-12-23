@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Instant Estimate | Loria Construction</title>
-  <style>html, body { margin: 0; background: #fff; }</style>
+  <style>
+    html, body { margin: 0; background: #fff; }
+    .lc-thanks { box-sizing: border-box; padding: 56px 24px 60px; text-align: center; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #2a313c; outline: none; }
+    .lc-thanks .lc-check { width: 60px; height: 60px; margin: 0 auto 20px; border-radius: 50%; background: #1f7a4d; }
+    .lc-thanks .lc-check svg { display: block; width: 60px; height: 60px; }
+    .lc-thanks h2 { margin: 0 0 12px; font-size: 28px; line-height: 1.2; font-weight: 700; color: #0f2340; }
+    .lc-thanks p { margin: 0 auto 10px; max-width: 420px; font-size: 17px; line-height: 1.55; }
+    .lc-thanks .lc-small { font-size: 15px; color: #5d6673; }
+    .lc-thanks a.lc-call { display: inline-block; margin-top: 14px; padding: 14px 28px; border-radius: 999px; background: #0f2340; color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; }
+    .lc-thanks a.lc-call:hover { background: #1b3a66; color: #fff; }
+    .lc-thanks a.lc-call:focus-visible { outline: 3px solid #b9643a; outline-offset: 3px; }
+  </style>
 </head>
 <body>
   <!-- Loria Construction's CreteQuote form (account-specific data-id, copied from the old Wix site). -->
@@ -17,9 +28,35 @@
     // Tell the main page when CreteQuote accepts a finished estimate, so Google Ads and the admin dashboard count it as a lead.
     (function () {
       var tries = 0, sent = false;
+      function showThanks() {
+        var form = document.getElementById('new_quote');
+        var box = form ? form.parentNode : document.body;
+        box.innerHTML = '<div class="lc-thanks" role="status" tabindex="-1">' +
+          '<div class="lc-check" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 31l8 8 16-18"/></svg></div>' +
+          '<h2>Thanks! Your estimate is on its way to your email.</h2>' +
+          '<p class="lc-small">Don\u2019t see it in a few minutes? Check your spam folder.</p>' +
+          '<p>Want to talk now?</p>' +
+          '<a class="lc-call" href="tel:+15857278149" target="_top">Call (585) 727-8149</a></div>';
+        box.querySelector('.lc-call').addEventListener('click', function () { try { if (window.parent.saTrack) window.parent.saTrack('call'); } catch (err) {} });
+        try { box.firstChild.focus({ preventScroll: true }); } catch (err) {}
+        // Bring the message into view: the form was tall and the button sits at the bottom of it.
+        try { window.parent.postMessage('lc-estimate-done', window.location.origin); } catch (err) {}
+      }
       var t = setInterval(function () {
         if (window.jQuery) {
           clearInterval(t);
+          // CreteQuote sends the finished form to another web page, which won't load inside this frame (visitors saw a
+          // blank gray box). Show our own thank-you instead. The quote itself is already saved and emailed by then.
+          window.jQuery.ajaxPrefilter(function (opts) {
+            if (!/^post$/i.test(opts.type || '') || !/\/quotes\.json(\?|$)/.test(opts.url || '')) return;
+            var original = opts.success;
+            opts.success = function (data) {
+              if (data && data.url == null && data.html) {
+                if (typeof original === 'function') return original.apply(this, arguments);
+              }
+              showThanks();
+            };
+          });
           window.jQuery(document).ajaxSuccess(function (e, xhr, opts) {
             if (sent || !/^post$/i.test(opts.type || '') || !/\/quotes\.json(\?|$)/.test(opts.url || '')) return;
             sent = true;

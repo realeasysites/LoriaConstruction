@@ -255,17 +255,36 @@
     var fit = function () {
       try {
         var d = cq.contentDocument; if (!d || !d.body) return;
-        var h = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight);
+        // Measure the content only. The document's own height is never less than the frame's, so using it made the frame grow forever.
+        var h = Math.ceil(d.body.getBoundingClientRect().height);
         if (h > 200) cq.style.height = (h + 24) + 'px';
       } catch (e) { /* keep the CSS height */ }
+    };
+    var question = function () {
+      try { return (cq.contentDocument.body.innerText || '').trim().slice(0, 90); } catch (e) { return ''; }
+    };
+    var toTop = function () {
+      var top = cq.getBoundingClientRect().top + window.scrollY - 110;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
     };
     cq.addEventListener('load', function () {
       fit();
       try {
         if ('ResizeObserver' in window) new ResizeObserver(fit).observe(cq.contentDocument.body);
-        cq.contentDocument.addEventListener('click', function () { setTimeout(fit, 250); setTimeout(fit, 900); });
+        cq.contentDocument.addEventListener('click', function () {
+          var before = question();
+          setTimeout(fit, 250); setTimeout(fit, 900);
+          // Picking an option far down a long list: bring the next question into view.
+          setTimeout(function () { if (question() !== before && cq.getBoundingClientRect().top < 60) toTop(); }, 400);
+        }, true);
       } catch (e) {}
       setInterval(fit, 1500);
+    });
+    // Estimate sent: size the frame to the thank-you message and bring it into view.
+    window.addEventListener('message', function (e) {
+      if (e.origin !== window.location.origin || e.source !== cq.contentWindow || e.data !== 'lc-estimate-done') return;
+      fit();
+      toTop();
     });
   }
 
